@@ -34,3 +34,10 @@ export function deleteLead(token, id) {
 export function fetchDashboardStats(token) {
   return apiRequest("/api/dashboard/stats", { token });
 }
+
+export function createPublicLead(payload) {
+  return apiRequest("/api/public/leads", {
+    method: "POST",
+    body: payload,
+  });
+}

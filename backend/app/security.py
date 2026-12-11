@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+import secrets
 from typing import Callable
 
 import jwt
@@ -72,11 +73,35 @@ def authenticate_user(db: Session, email: str, password: str) -> User | None:
     return user
 
 
+def _get_or_create_demo_user(db: Session) -> User:
+    user = db.execute(
+        select(User)
+        .where(User.is_active.is_(True))
+        .order_by(User.id.asc())
+        .limit(1)
+    ).scalar_one_or_none()
+    if user is not None:
+        return user
+
+    user = User(
+        email="demo@leadpulse.example.com",
+        full_name="Workspace Admin",
+        hashed_password=hash_password(secrets.token_urlsafe(32)),
+        role=UserRole.ADMIN,
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return user
+
+
 def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: Session = Depends(get_db),
 ) -> User:
     if credentials is None:
+        if settings.demo_public_access:
+            return _get_or_create_demo_user(db)
         raise CREDENTIALS_EXCEPTION
 
     payload = decode_access_token(credentials.credentials)

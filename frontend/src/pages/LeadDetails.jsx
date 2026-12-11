@@ -250,6 +250,14 @@ export default function LeadDetails() {
           <Link className="btn btn-small" to="/leads">
             ← Back to leads
           </Link>
+          {lead ? (
+            <Link
+              className="btn btn-small btn-primary"
+              to={`/follow-ups?leadId=${lead.id}`}
+            >
+              Schedule Follow-Up &rarr;
+            </Link>
+          ) : null}
         </div>
 
         {error ? <p className="alert alert--error">{error}</p> : null}

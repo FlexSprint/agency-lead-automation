@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import AppLayout from "../components/AppLayout";
 import Header from "../components/Header";
 import LeadTable from "../components/LeadTable";
+import NewLeadModal from "../components/NewLeadModal";
 import StatCard from "../components/StatCard";
 import { useAuth } from "../context/AuthContext";
 import { fetchDashboardStats, fetchLeads } from "../services/leads";
@@ -13,39 +14,33 @@ export default function Dashboard() {
   const [recent, setRecent] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const loadDashboard = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const [statsData, leadsData] = await Promise.all([
+        fetchDashboardStats(token),
+        fetchLeads(token, {
+          page: 1,
+          page_size: 5,
+          sort_by: "created_at",
+          sort_dir: "desc",
+        }),
+      ]);
+      setStats(statsData);
+      setRecent(leadsData.items);
+    } catch (err) {
+      setError(err.message || "Failed to load dashboard.");
+    } finally {
+      setLoading(false);
+    }
+  }, [token]);
 
   useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      setLoading(true);
-      setError("");
-      try {
-        const [statsData, leadsData] = await Promise.all([
-          fetchDashboardStats(token),
-          fetchLeads(token, {
-            page: 1,
-            page_size: 5,
-            sort_by: "created_at",
-            sort_dir: "desc",
-          }),
-        ]);
-        if (!cancelled) {
-          setStats(statsData);
-          setRecent(leadsData.items);
-        }
-      } catch (err) {
-        if (!cancelled) setError(err.message || "Failed to load dashboard.");
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, [token]);
+    loadDashboard();
+  }, [loadDashboard]);
 
   const maxSource = useMemo(() => {
     const counts = stats?.by_source?.map((item) => item.count) ?? [0];
@@ -83,9 +78,18 @@ export default function Dashboard() {
               <div className="panel">
                 <div className="panel__head">
                   <h2 className="panel__title">Latest leads</h2>
-                  <Link className="btn btn-small" to="/leads">
-                    View all
-                  </Link>
+                  <div className="inline-actions">
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-small"
+                      onClick={() => setModalOpen(true)}
+                    >
+                      + New Lead
+                    </button>
+                    <Link className="btn btn-small" to="/leads">
+                      View all
+                    </Link>
+                  </div>
                 </div>
                 <LeadTable leads={recent} loading={false} />
               </div>
@@ -147,6 +151,11 @@ export default function Dashboard() {
           </>
         )}
       </section>
+      <NewLeadModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onCreated={loadDashboard}
+      />
     </AppLayout>
   );
 }

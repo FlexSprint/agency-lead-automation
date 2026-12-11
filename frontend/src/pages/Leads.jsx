@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import AppLayout from "../components/AppLayout";
 import Header from "../components/Header";
 import LeadTable from "../components/LeadTable";
+import NewLeadModal from "../components/NewLeadModal";
 import { useAuth } from "../context/AuthContext";
 import { fetchLeads } from "../services/leads";
 
@@ -25,6 +26,7 @@ export default function Leads() {
   const [sortDir, setSortDir] = useState("desc");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [modalOpen, setModalOpen] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(search.trim()), 300);
@@ -35,35 +37,30 @@ export default function Leads() {
     setPage(1);
   }, [debouncedSearch, status, source, sortBy, sortDir]);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      setLoading(true);
-      setError("");
-      try {
-        const result = await fetchLeads(token, {
-          page,
-          page_size: PAGE_SIZE,
-          search: debouncedSearch || undefined,
-          status: status || undefined,
-          source: source || undefined,
-          sort_by: sortBy,
-          sort_dir: sortDir,
-        });
-        if (!cancelled) setData(result);
-      } catch (err) {
-        if (!cancelled) setError(err.message || "Failed to load leads.");
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
+  const loadLeads = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const result = await fetchLeads(token, {
+        page,
+        page_size: PAGE_SIZE,
+        search: debouncedSearch || undefined,
+        status: status || undefined,
+        source: source || undefined,
+        sort_by: sortBy,
+        sort_dir: sortDir,
+      });
+      setData(result);
+    } catch (err) {
+      setError(err.message || "Failed to load leads.");
+    } finally {
+      setLoading(false);
     }
-
-    load();
-    return () => {
-      cancelled = true;
-    };
   }, [token, page, debouncedSearch, status, source, sortBy, sortDir]);
+
+  useEffect(() => {
+    loadLeads();
+  }, [loadLeads]);
 
   const hasFilters = Boolean(search || status || source);
 
@@ -132,6 +129,13 @@ export default function Leads() {
                 Clear
               </button>
             ) : null}
+            <button
+              type="button"
+              className="btn btn-primary btn-small"
+              onClick={() => setModalOpen(true)}
+            >
+              + New Lead
+            </button>
           </div>
         </div>
 
@@ -164,6 +168,11 @@ export default function Leads() {
           </div>
         </div>
       </section>
+      <NewLeadModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onCreated={loadLeads}
+      />
     </AppLayout>
   );
 }

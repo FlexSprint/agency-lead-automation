@@ -11,14 +11,21 @@ export default function Header({ title, subtitle }) {
       </div>
       <div className="app-header__user">
         {user ? (
+          <>
+            <span className="app-header__identity">
+              {user.full_name || user.email}
+              <span className="pill">{user.role}</span>
+            </span>
+            <button type="button" className="btn btn-ghost" onClick={logout}>
+              Log out
+            </button>
+          </>
+        ) : (
           <span className="app-header__identity">
-            {user.full_name || user.email}
-            <span className="pill">{user.role}</span>
+            Workspace
+            <span className="pill">Live</span>
           </span>
-        ) : null}
-        <button type="button" className="btn btn-ghost" onClick={logout}>
-          Log out
-        </button>
+        )}
       </div>
     </header>
   );

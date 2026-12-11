@@ -3,10 +3,6 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import App from "./App";
 
-vi.mock("./components/ProtectedRoute", () => ({
-  default: ({ children }) => children,
-}));
-
 vi.mock("./pages/Dashboard", () => ({
   default: () => <div>Dashboard page</div>,
 }));
@@ -19,8 +15,12 @@ vi.mock("./pages/LeadDetails", () => ({
   default: () => <div>Lead details page</div>,
 }));
 
-vi.mock("./pages/Login", () => ({
-  default: () => <div>Login page</div>,
+vi.mock("./pages/FollowUps", () => ({
+  default: () => <div>Follow-ups page</div>,
+}));
+
+vi.mock("./pages/PublicIntake", () => ({
+  default: () => <div>Public intake page</div>,
 }));
 
 function renderAt(path) {
@@ -36,7 +36,9 @@ describe("App routes", () => {
     ["/", "Dashboard page"],
     ["/leads", "Leads page"],
     ["/leads/7", "Lead details page"],
-    ["/login", "Login page"],
+    ["/follow-ups", "Follow-ups page"],
+    ["/capture", "Public intake page"],
+    ["/login", "Dashboard page"],
   ])("renders %s", (path, text) => {
     renderAt(path);
     expect(screen.getByText(text)).toBeInTheDocument();

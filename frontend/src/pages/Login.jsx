@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import BrandLogo from "../components/BrandLogo";
 import { useAuth } from "../context/AuthContext";
 
 export default function Login() {
@@ -35,10 +36,10 @@ export default function Login() {
     <div className="auth-shell">
       <form className="auth-card" onSubmit={handleSubmit}>
         <div className="auth-card__brand">
-          <span className="sidebar__logo">FF</span>
+          <BrandLogo size={42} />
           <div>
-            <h1>FastFlex LeadFlow</h1>
-            <p className="muted">Sign in to manage agency leads</p>
+            <h1>LeadPulse AI</h1>
+            <p className="muted">Sign in to manage leads &amp; AI replies</p>
           </div>
         </div>
 
@@ -71,6 +72,13 @@ export default function Login() {
         <button type="submit" className="btn btn-primary" disabled={submitting}>
           {submitting ? "Signing in…" : "Sign in"}
         </button>
+
+        <p className="muted" style={{ textAlign: "center", fontSize: "0.84rem" }}>
+          Testing lead capture?{" "}
+          <Link to="/capture" className="text-link">
+            Open Public Intake Form &rarr;
+          </Link>
+        </p>
       </form>
     </div>
   );
