@@ -9,22 +9,20 @@ export default function BrandLogo({ size = 36 }) {
       aria-hidden="true"
       className="brand-svg"
     >
-      <rect x="1" y="1" width="38" height="38" rx="11" fill="#EFF6FF" stroke="#BFDBFE" strokeWidth="1.5" />
+      <defs>
+        <linearGradient id="lp-brand" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#3B82F6" />
+          <stop offset="1" stopColor="#1D4ED8" />
+        </linearGradient>
+      </defs>
+      <rect width="40" height="40" rx="11" fill="url(#lp-brand)" />
       <path
-        d="M10 24.5L16.2 18.2L20.8 22.6L29.5 13.5"
-        stroke="#1D4ED8"
-        strokeWidth="3"
+        d="M8 20h5.5l3.5-8 6 16 3.5-8H32"
+        stroke="#fff"
+        strokeWidth="2.8"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path
-        d="M24 13.5H29.5V19"
-        stroke="#1D4ED8"
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="16.2" cy="18.2" r="2.6" fill="#059669" />
     </svg>
   );
 }

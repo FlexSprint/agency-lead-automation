@@ -1,19 +1,41 @@
 import { Link } from "react-router-dom";
 import StatusBadge from "./StatusBadge";
 
+const AVATAR_COLORS = ["#F97316", "#8B5CF6", "#0EA5E9", "#EC4899", "#14B8A6", "#64748B", "#EAB308"];
+
 function formatDate(value) {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString();
+  return date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 }
 
-export default function LeadTable({ leads, loading }) {
+function initials(name) {
+  return String(name || "?")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("");
+}
+
+function avatarColor(name) {
+  const text = String(name || "");
+  let hash = 0;
+  for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
+  return AVATAR_COLORS[hash % AVATAR_COLORS.length];
+}
+
+export default function LeadTable({ leads, loading, compact = false }) {
   if (loading) {
     return <p className="muted">Loading leads…</p>;
   }
   if (!leads || leads.length === 0) {
-    return <p className="muted">No leads found.</p>;
+    return (
+      <div className="empty-state">
+        <p>No leads found.</p>
+      </div>
+    );
   }
 
   return (
@@ -21,9 +43,8 @@ export default function LeadTable({ leads, loading }) {
       <table className="lead-table">
         <thead>
           <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Phone</th>
+            <th>Lead</th>
+            {compact ? null : <th>Phone</th>}
             <th>Source</th>
             <th>Status</th>
             <th>Created</th>
@@ -33,9 +54,22 @@ export default function LeadTable({ leads, loading }) {
         <tbody>
           {leads.map((lead) => (
             <tr key={lead.id}>
-              <td className="lead-table__name">{lead.name}</td>
-              <td>{lead.email}</td>
-              <td>{lead.phone}</td>
+              <td>
+                <div className="lead-cell">
+                  <span
+                    className="lead-cell__avatar"
+                    style={{ background: avatarColor(lead.name) }}
+                    aria-hidden="true"
+                  >
+                    {initials(lead.name)}
+                  </span>
+                  <div>
+                    <span className="lead-table__name">{lead.name}</span>
+                    <span className="lead-cell__email">{lead.email}</span>
+                  </div>
+                </div>
+              </td>
+              {compact ? null : <td>{lead.phone}</td>}
               <td>{lead.source || "—"}</td>
               <td>
                 <StatusBadge status={lead.status} />
