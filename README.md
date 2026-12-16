@@ -1,101 +1,61 @@
-# FastFlex LeadFlow
+# LeadPulse AI
 
-**Capture every lead. Automate every follow-up. Convert opportunities into clients.**
+**Every enquiry captured, a reply drafted in minutes, and follow-ups sent on time.**
 
-FastFlex LeadFlow is a portfolio project exploring how small marketing and digital agencies can centralize incoming enquiries and manage their lead follow-up process.
+Small agencies and service businesses lose deals because enquiries sit in inboxes for hours. Leads arrive from website forms, landing pages and ads, nobody owns the reply, and follow-ups slip. LeadPulse AI puts every enquiry in one pipeline, drafts a reply for a person to approve, and schedules the follow-ups so nothing is forgotten.
 
-> **Status:** Deployed live on Render (free tier). Public capture, authentication, the React dashboard, notification/follow-up automation (M1–M5), AI-assisted lead features (M6), and the public demo (M7) are complete.
+**▶ Try it live: https://fastflex-leadflow-web-xzxq.onrender.com** (opens straight into the demo workspace with sample leads)
 
-## Live Demo
+Built by [FlexSprint](https://flexsprint-agency.onrender.com), an AI automation and web studio. Want this for your business? [Book a free 15-minute audit](https://flexsprint-agency.onrender.com/#contact).
 
-- **Web app:** https://fastflex-leadflow-web-xzxq.onrender.com
-- **API:** https://fastflex-leadflow-api-xzxq.onrender.com (interactive docs at [/docs](https://fastflex-leadflow-api-xzxq.onrender.com/docs))
-- **Repository:** https://github.com/fastflexdigital/agency-lead-automation
-- **Walkthrough:** [docs/demo.md](docs/demo.md)
-
-The demo runs on Render's free tier. Free web services sleep after 15 minutes of inactivity and take about a minute to wake up. The free PostgreSQL instance expires 30 days after creation (with a 14-day upgrade grace period). Seeded admin credentials are supplied through the `SEED_ADMIN_*` environment variables and are not committed to the repository.
+> The demo runs on a free hosting tier, so the first visit after a quiet spell can take up to a minute to wake up.
 
 ## Screenshots
 
-| Login | Dashboard |
+| Dashboard | Leads |
 |---|---|
-| ![Login](docs/screenshots/01-login.png) | ![Dashboard](docs/screenshots/02-dashboard.png) |
+| ![Dashboard](docs/screenshots/02-dashboard.png) | ![Leads](docs/screenshots/03-leads.png) |
 
-| Leads | Lead details with AI suggestion and reply |
+| Lead details with AI suggestion and reply | Sign in |
 |---|---|
-| ![Leads](docs/screenshots/03-leads.png) | ![Lead details](docs/screenshots/05-lead-details-ai.png) |
+| ![Lead details](docs/screenshots/05-lead-details-ai.png) | ![Login](docs/screenshots/01-login.png) |
 
-## The Problem
+## What it does
 
-Small agencies may receive enquiries through website forms, landing pages, advertising campaigns, and manual channels. Managing these enquiries across separate tools can make it difficult to track conversations and follow up consistently.
+- **Captures every lead** from any website form through a public intake API, with validation and duplicate detection.
+- **One pipeline view:** dashboard with totals by status, lead sources and a 30-day trend; search, filter and sort leads.
+- **AI-drafted replies:** categorises each enquiry and drafts a reply a person can accept, edit or reject. If the AI service is unavailable, the app keeps working.
+- **Automatic follow-ups:** scheduled reminders and outbound notifications through n8n webhooks, with retries and a delivery log.
+- **Secure staff access:** sign-in with roles, so only your team sees lead data.
 
-## Proposed Solution
-
-LeadFlow aims to provide a central application for capturing, organizing, and tracking incoming leads.
-
-## Planned Features
-
-- Public lead submission form
-- Input validation and normalization
-- Duplicate lead detection
-- Lead status and activity management
-- Staff authentication
-- Agency dashboard and lead statistics
-- Automated notifications and follow-up workflows
-- Optional AI-assisted lead categorization, summaries and suggested replies
-
-## Proposed Technology Stack
+## Tech stack
 
 | Component | Technology |
 |---|---|
 | Frontend | React + Vite |
-| Backend | Python + FastAPI |
-| Database | PostgreSQL |
-| Validation | Pydantic |
-| Automation | n8n |
-| AI integration | Gemini API (optional phase) |
-| Testing | pytest, Vitest + Testing Library |
-| Version control | Git + GitHub |
+| Backend | Python + FastAPI, Pydantic |
+| Database | PostgreSQL (SQLite for local dev) |
+| Automation | n8n webhooks |
+| AI | Gemini API, with a safe fallback when disabled |
+| Testing | pytest, Vitest + Testing Library, GitHub Actions CI |
+| Hosting | Render (Docker), Docker Compose for self-hosting |
+
+## Live endpoints
+
+- **Web app:** https://fastflex-leadflow-web-xzxq.onrender.com
+- **API:** https://fastflex-leadflow-api-xzxq.onrender.com (interactive docs at [/docs](https://fastflex-leadflow-api-xzxq.onrender.com/docs))
+- **Walkthrough:** [docs/demo.md](docs/demo.md)
 
 ## Architecture
 
 ```text
-Website / Lead Form
-        |
-        v
-   React Frontend
-        |
-        v
-    FastAPI API
-        |
-        v
-    PostgreSQL
-        |
-        v
-  Automation Events
-        |
-        v
-       n8n
-        |
-        v
-Notifications / Follow-ups
+Website / lead form ──► FastAPI (source of truth) ──► PostgreSQL
+                              │
+                              ├──► AI categorisation + reply drafts
+                              └──► Outbox events ──► n8n ──► notifications / follow-ups
+                                                        ▲
+React dashboard ◄─────────────┘ (staff sign-in)         └── delivery callbacks
 ```
-
-FastAPI will remain the source of truth for lead records. Automation workflows will handle external actions such as notifications and reminders.
-
-## Development Roadmap
-
-| Milestone | Scope | Status |
-|---|---|---|
-| M1 | Backend foundation and configuration | Complete |
-| M2 | Public lead capture and validation | Complete |
-| M3 | Authentication and lead management | Complete |
-| M4 | Agency dashboard | Complete |
-| M5 | Notifications and follow-up automation | Complete |
-| M6 | AI-assisted lead features | Complete |
-| M7 | Deployment, testing and documentation | In progress |
-
-See the repository's GitHub Milestones and Issues for implementation tasks.
 
 ## Running Locally
 
@@ -354,7 +314,7 @@ All suggested-reply endpoints require staff authentication.
 
 ## Project Principles
 
-- Use synthetic demonstration data.
+- Use synthetic demonstration data only.
 - Validate inputs and handle errors explicitly.
 - Protect staff-only endpoints with authentication.
 - Keep secrets in environment variables, never in source control.

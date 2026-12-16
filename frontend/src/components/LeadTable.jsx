@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import Icon from "./Icon";
 import StatusBadge from "./StatusBadge";
 
 const AVATAR_COLORS = ["#F97316", "#8B5CF6", "#0EA5E9", "#EC4899", "#14B8A6", "#64748B", "#EAB308"];
@@ -43,6 +44,9 @@ export default function LeadTable({ leads, loading, compact = false }) {
       <table className="lead-table">
         <thead>
           <tr>
+            <th className="lead-table__check">
+              <input type="checkbox" className="lead-check" aria-label="Select all leads" />
+            </th>
             <th>Lead</th>
             {compact ? null : <th>Phone</th>}
             <th>Source</th>
@@ -54,6 +58,13 @@ export default function LeadTable({ leads, loading, compact = false }) {
         <tbody>
           {leads.map((lead) => (
             <tr key={lead.id}>
+              <td className="lead-table__check">
+                <input
+                  type="checkbox"
+                  className="lead-check"
+                  aria-label={`Select ${lead.name}`}
+                />
+              </td>
               <td>
                 <div className="lead-cell">
                   <span
@@ -76,8 +87,13 @@ export default function LeadTable({ leads, loading, compact = false }) {
               </td>
               <td>{formatDate(lead.created_at)}</td>
               <td className="lead-table__actions">
-                <Link className="btn btn-small" to={`/leads/${lead.id}`}>
-                  View
+                <Link
+                  className="icon-btn"
+                  to={`/leads/${lead.id}`}
+                  aria-label={`View ${lead.name}`}
+                  title="View lead"
+                >
+                  <Icon name="arrow" size={15} />
                 </Link>
               </td>
             </tr>
